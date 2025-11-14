@@ -1,0 +1,150 @@
+<div class="min-h-screen bg-gradient-to-br from-gray-50 to-gray-200 dark:from-gray-800 dark:to-gray-900 text-gray-800 dark:text-gray-200 p-4 sm:p-6 lg:p-8">
+  <div class="max-w-7xl mx-auto">
+    
+    <!-- Header -->
+    <header class="flex justify-between items-center mb-8">
+      <div class="flex items-center space-x-3">
+        <svg class="w-10 h-10 text-indigo-500" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904 9 18.75l-.813-2.846a4.5 4.5 0 0 0-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 0 0 3.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 0 0 3.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 0 0-3.09 3.09ZM18.259 8.715 18 9.75l-.259-1.035a3.375 3.375 0 0 0-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 0 0 2.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 0 0 2.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 0 0-2.456 2.456Z" />
+        </svg>
+        <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-gray-900 dark:text-white">AI Menu Image Generator</h1>
+      </div>
+      @if (state() !== 'initial' && state() !== 'parsing') {
+        <button (click)="resetApp()" class="px-4 py-2 text-sm font-medium text-indigo-600 bg-indigo-100 rounded-lg hover:bg-indigo-200 dark:bg-indigo-900 dark:text-indigo-300 dark:hover:bg-indigo-800 transition-colors">
+          Start Over
+        </button>
+      }
+    </header>
+
+    <main>
+      @switch (state()) {
+        @case ('initial') {
+          <div class="text-center bg-white dark:bg-gray-800/50 p-8 rounded-2xl shadow-lg border border-gray-200 dark:border-gray-700">
+            @if(isApiKeyMissing()) {
+              <div class="mb-6 p-4 bg-red-100 dark:bg-red-900/50 border border-red-300 dark:border-red-600 rounded-lg text-red-800 dark:text-red-200">
+                <p class="font-bold">Configuration Error</p>
+                <p>Gemini API key is missing. Please ensure the API_KEY is correctly set in your environment.</p>
+              </div>
+            } @else {
+              <div class="max-w-2xl mx-auto">
+                <svg class="w-16 h-16 mx-auto text-indigo-400 mb-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m.75 12 3 3m0 0 3-3m-3 3v-6m-1.5-9H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z" />
+                </svg>
+                <h2 class="text-2xl font-semibold mb-2">Upload Your Menu</h2>
+                <p class="text-gray-600 dark:text-gray-400 mb-6">Upload your restaurant's menu as a `.txt`, `.pdf`, or `.docx` file. Our AI will read it, extract the dishes, and prepare them for image generation.</p>
+                
+                <label for="file-upload" class="relative cursor-pointer bg-indigo-600 text-white font-semibold py-3 px-6 rounded-lg hover:bg-indigo-700 transition-all duration-300 shadow-md hover:shadow-lg inline-flex items-center">
+                  <svg class="w-5 h-5 mr-2" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor"><path d="M9.25 13.25a.75.75 0 0 0 1.5 0V4.636l2.955 3.129a.75.75 0 0 0 1.09-1.03l-4.25-4.5a.75.75 0 0 0-1.09 0l-4.25 4.5a.75.75 0 1 0 1.09 1.03L9.25 4.636v8.614Z" /><path d="M3.5 12.75a.75.75 0 0 0-1.5 0v2.5A2.75 2.75 0 0 0 4.75 18h10.5A2.75 2.75 0 0 0 18 15.25v-2.5a.75.75 0 0 0-1.5 0v2.5c0 .69-.56 1.25-1.25 1.25H4.75c-.69 0-1.25-.56-1.25-1.25v-2.5Z" /></svg>
+                  <span>Select Menu File</span>
+                </label>
+                <input id="file-upload" name="file-upload" type="file" class="sr-only" accept=".txt,.pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" (change)="handleFileChange($event)">
+              </div>
+            }
+          </div>
+        }
+        @case ('parsing') {
+          <div class="flex flex-col items-center justify-center bg-white dark:bg-gray-800/50 p-12 rounded-2xl shadow-lg border border-gray-200 dark:border-gray-700">
+            <svg class="animate-spin h-12 w-12 text-indigo-500 mb-4" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+            <h3 class="text-xl font-semibold text-gray-800 dark:text-gray-200">Analyzing Your Menu...</h3>
+            <p class="text-gray-600 dark:text-gray-400 mt-1">The AI is working its magic. Please wait a moment.</p>
+          </div>
+        }
+        @case ('error') {
+          <div class="bg-red-50 dark:bg-red-900/30 border-l-4 border-red-500 text-red-700 dark:text-red-200 p-6 rounded-r-lg shadow-md">
+            <h3 class="font-bold text-lg">An Error Occurred</h3>
+            <p class="mt-2">{{ errorMessage() }}</p>
+          </div>
+        }
+        @case ('verifying') {
+          @if (menu(); as currentMenu) {
+            <div class="space-y-8">
+              <!-- Action Bar -->
+              <div class="bg-white dark:bg-gray-800 p-4 rounded-xl shadow-md border border-gray-200 dark:border-gray-700 flex flex-col sm:flex-row justify-between items-center gap-4">
+                <div class="relative flex items-start">
+                  <div class="flex h-6 items-center">
+                    <input id="select-all" aria-describedby="select-all-description" name="select-all" type="checkbox" [checked]="isAllSelected()" (change)="toggleAllSelection($event)" class="h-5 w-5 rounded border-gray-300 text-indigo-600 focus:ring-indigo-600 dark:bg-gray-700 dark:border-gray-600">
+                  </div>
+                  <div class="ml-3 text-sm leading-6">
+                    <label for="select-all" class="font-medium text-gray-900 dark:text-white">Select All</label>
+                    <p id="select-all-description" class="text-gray-500 dark:text-gray-400">{{ selectedDishes().length }} of {{ totalDishes() }} items selected.</p>
+                  </div>
+                </div>
+                <div class="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
+                  <button (click)="downloadAllImages()" [disabled]="successfulDishes().length === 0" class="w-full sm:w-auto flex items-center justify-center px-4 py-2.5 border border-gray-300 dark:border-gray-600 text-sm font-medium rounded-lg text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-700 hover:bg-gray-50 dark:hover:bg-gray-600 disabled:bg-gray-200 dark:disabled:bg-gray-800 dark:disabled:text-gray-500 disabled:cursor-not-allowed transition-colors">
+                    <svg class="w-5 h-5 mr-2" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor"><path d="M10.75 2.75a.75.75 0 0 0-1.5 0v8.614L6.295 8.235a.75.75 0 1 0-1.09 1.03l4.25 4.5a.75.75 0 0 0 1.09 0l4.25-4.5a.75.75 0 0 0-1.09-1.03l-2.955 3.129V2.75Z" /><path d="M3.5 12.75a.75.75 0 0 0-1.5 0v2.5A2.75 2.75 0 0 0 4.75 18h10.5A2.75 2.75 0 0 0 18 15.25v-2.5a.75.75 0 0 0-1.5 0v2.5c0 .69-.56 1.25-1.25 1.25H4.75c-.69 0-1.25-.56-1.25-1.25v-2.5Z" /></svg>
+                    <span>Download All ({{ successfulDishes().length }})</span>
+                  </button>
+                  <button (click)="generateSelectedImages()" [disabled]="selectedDishes().length === 0 || isGenerating()" class="w-full sm:w-auto flex items-center justify-center px-4 py-2.5 border border-transparent text-sm font-medium rounded-lg text-white bg-indigo-600 hover:bg-indigo-700 disabled:bg-indigo-300 dark:disabled:bg-indigo-800 dark:disabled:text-gray-400 disabled:cursor-not-allowed transition-colors">
+                    @if (isGenerating()) {
+                      <svg class="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+                      <span>Generating ({{ generatingCount() }})...</span>
+                    } @else {
+                      <span>Generate {{ selectedDishes().length }} Images</span>
+                    }
+                  </button>
+                </div>
+              </div>
+
+              <!-- Menu Items -->
+              <div class="space-y-6">
+                @for (category of currentMenu.categories; track category.name) {
+                  <div>
+                    <h2 class="text-2xl font-semibold border-b-2 border-indigo-300 dark:border-indigo-700 pb-2 mb-4">{{ category.name }}</h2>
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                      @for (dish of category.items; track dish.id) {
+                        <div class="bg-white dark:bg-gray-800 rounded-lg shadow-sm border border-gray-200 dark:border-gray-700 p-4 flex gap-4 items-start transition-all duration-300">
+                          <input type="checkbox" [checked]="dish.selected" (change)="toggleDishSelection(dish)" class="mt-1 h-5 w-5 rounded border-gray-300 text-indigo-600 focus:ring-indigo-600 dark:bg-gray-700 dark:border-gray-600 flex-shrink-0">
+                          <div class="flex-grow">
+                            <h3 class="font-semibold text-lg text-gray-900 dark:text-white">{{ dish.name }}</h3>
+                            @if (dish.description) {
+                              <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">{{ dish.description }}</p>
+                            }
+                          </div>
+                          <div class="w-48 h-36 flex-shrink-0 bg-gray-100 dark:bg-gray-700/50 rounded-md flex items-center justify-center overflow-hidden">
+                            @switch (dish.generationStatus) {
+                              @case ('idle') {
+                                <button (click)="generateImageForDish(dish)" class="px-3 py-1.5 text-xs font-medium text-indigo-700 bg-indigo-100 rounded-md hover:bg-indigo-200 dark:bg-indigo-900 dark:text-indigo-300 dark:hover:bg-indigo-800 transition-colors">Generate</button>
+                              }
+                              @case ('loading') {
+                                <div class="flex flex-col items-center text-gray-500 dark:text-gray-400">
+                                  <svg class="animate-spin h-6 w-6" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+                                  <span class="text-xs mt-2">Generating...</span>
+                                </div>
+                              }
+                              @case ('success') {
+                                <div class="relative w-full h-full group">
+                                  <img [src]="dish.imageUrl" [alt]="dish.name" class="w-full h-full object-cover">
+                                  <div class="absolute inset-0 bg-black bg-opacity-0 group-hover:bg-opacity-60 transition-all duration-300 flex items-center justify-center gap-2 opacity-0 group-hover:opacity-100">
+                                    <button (click)="downloadImage(dish)" title="Download" class="p-2 rounded-full bg-white/80 text-gray-800 hover:bg-white focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors">
+                                      <svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor"><path d="M10.75 2.75a.75.75 0 0 0-1.5 0v8.614L6.295 8.235a.75.75 0 1 0-1.09 1.03l4.25 4.5a.75.75 0 0 0 1.09 0l4.25-4.5a.75.75 0 0 0-1.09-1.03l-2.955 3.129V2.75Z" /><path d="M3.5 12.75a.75.75 0 0 0-1.5 0v2.5A2.75 2.75 0 0 0 4.75 18h10.5A2.75 2.75 0 0 0 18 15.25v-2.5a.75.75 0 0 0-1.5 0v2.5c0 .69-.56 1.25-1.25 1.25H4.75c-.69 0-1.25-.56-1.25-1.25v-2.5Z" /></svg>
+                                    </button>
+                                    <button (click)="generateImageForDish(dish)" title="Regenerate" class="p-2 rounded-full bg-white/80 text-gray-800 hover:bg-white focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors">
+                                      <svg class="w-5 h-5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M15.312 11.424a5.5 5.5 0 0 1-9.204 2.102l-.693.398a6.5 6.5 0 0 0 10.941-2.483l3.245 1.854a.75.75 0 1 0 .75-1.3l-3.498-1.999a.75.75 0 0 0-1.042.228Z" clip-rule="evenodd" /><path fill-rule="evenodd" d="M4.688 8.576a5.5 5.5 0 0 1 9.204-2.102l.693-.398a6.5 6.5 0 0 0-10.941 2.483L.405 6.704a.75.75 0 1 0-.75 1.3l3.498 1.999a.75.75 0 0 0 1.042-.228L4.688 8.576Z" clip-rule="evenodd" /></svg>
+                                    </button>
+                                  </div>
+                                </div>
+                              }
+                              @case ('error') {
+                                <div class="text-center text-red-500 dark:text-red-400 p-2">
+                                  <svg class="w-8 h-8 mx-auto" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126ZM12 15.75h.007v.008H12v-.008Z" /></svg>
+                                  <button (click)="generateImageForDish(dish)" class="mt-2 inline-flex items-center px-3 py-1.5 text-xs font-medium text-yellow-800 bg-yellow-100 rounded-md hover:bg-yellow-200 dark:bg-yellow-900 dark:text-yellow-300 dark:hover:bg-yellow-800">
+                                    <svg class="w-4 h-4 mr-1" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M15.312 11.424a5.5 5.5 0 0 1-9.204 2.102l-.693.398a6.5 6.5 0 0 0 10.941-2.483l3.245 1.854a.75.75 0 1 0 .75-1.3l-3.498-1.999a.75.75 0 0 0-1.042.228Z" clip-rule="evenodd" /><path fill-rule="evenodd" d="M4.688 8.576a5.5 5.5 0 0 1 9.204-2.102l.693-.398a6.5 6.5 0 0 0-10.941 2.483L.405 6.704a.75.75 0 1 0-.75 1.3l3.498 1.999a.75.75 0 0 0 1.042-.228L4.688 8.576Z" clip-rule="evenodd" /></svg>
+                                    <span>Regenerate</span>
+                                  </button>
+                                </div>
+                              }
+                            }
+                          </div>
+                        </div>
+                      }
+                    </div>
+                  </div>
+                }
+              </div>
+            </div>
+          }
+        }
+      }
+    </main>
+  </div>
+</div>

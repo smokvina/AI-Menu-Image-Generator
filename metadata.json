@@ -1,0 +1,5 @@
+{
+  "name": "AI Menu Image Generator",
+  "description": "Upload a restaurant menu, and this AI-powered assistant will parse the items and generate photorealistic images for each dish.",
+  "requestFramePermissions": []
+}
